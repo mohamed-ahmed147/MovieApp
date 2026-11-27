@@ -1,0 +1,26 @@
+# Dependencies
+node_modules/
+
+# Angular build output
+dist/
+
+# Angular cache
+.angular/
+
+# Logs
+*.log
+npm-debug.log*
+
+# IDE
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Environment files
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
+Thumbs.db

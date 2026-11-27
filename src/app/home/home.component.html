@@ -1,0 +1,647 @@
+<main class="home-page container-xl">
+  <header class="home-header">
+    <div class="home-hero-backdrop" aria-hidden="true">
+      @if (previousBackdropUrl; as previousUrl) {
+        <img
+          class="hero-backdrop-image"
+          [src]="previousUrl"
+          [class.visible]="!isBackdropTransitioning"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          (error)="onBackdropImageError(previousUrl)"
+        />
+      }
+      @if (currentBackdropUrl; as backdropUrl) {
+        <img
+          class="hero-backdrop-image"
+          [src]="backdropUrl"
+          [class.visible]="!previousBackdropUrl || isBackdropTransitioning"
+          alt=""
+          aria-hidden="true"
+          fetchpriority="high"
+          decoding="async"
+          (error)="onBackdropImageError(backdropUrl)"
+        />
+      }
+      @if (nextBackdropUrl; as nextUrl) {
+        <img
+          class="hero-backdrop-image hero-backdrop-preload"
+          [src]="nextUrl"
+          alt=""
+          aria-hidden="true"
+          loading="eager"
+          decoding="async"
+          (load)="onBackdropPreloaded(nextUrl)"
+          (error)="onBackdropImageError(nextUrl)"
+        />
+      }
+      <div class="home-hero-overlay"></div>
+    </div>
+    <div class="home-hero-content">
+      <p class="home-eyebrow">YOUR NEXT GREAT FILM</p>
+      <h1>Discover movies</h1>
+      <label for="movie-search">Search movie titles</label>
+      <div class="search-field">
+        <i class="fas fa-search" aria-hidden="true"></i>
+        <input
+          id="movie-search"
+          class="form-control"
+          type="search"
+          placeholder="Search any movie by title..."
+          [ngModel]="searchTerm"
+          (ngModelChange)="onSearchChange($event)"
+          autocomplete="off"
+          aria-describedby="search-description"
+        />
+        <span id="search-description" class="visually-hidden">
+          Search results update as you type.
+        </span>
+      </div>
+      @if (searchLoading) {
+        <p class="search-feedback" role="status">Searching TMDb...</p>
+      }
+    </div>
+  </header>
+
+  <details class="filter-panel">
+    <summary>
+      <span class="filter-summary-title">
+        <i class="fas fa-sliders-h" aria-hidden="true"></i>
+        Advanced discovery
+      </span>
+      @if (activeFilterCount) {
+        <span class="filter-count">{{ activeFilterCount }} active</span>
+      }
+    </summary>
+
+    <div class="filter-content">
+      <div class="filter-grid">
+        <label class="filter-field">
+          <span>Sort results</span>
+          <select class="form-control" name="sortBy" [(ngModel)]="filterForm.sortBy">
+            @for (option of sortOptions; track option.value) {
+              <option [value]="option.value">{{ option.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Display language</span>
+          <select class="form-control" name="language" [(ngModel)]="filterForm.language">
+            @for (language of languages; track language.code) {
+              <option [value]="language.code">{{ language.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Release region</span>
+          <select class="form-control" name="releaseRegion" [(ngModel)]="filterForm.releaseRegion">
+            <option value="">All regions</option>
+            @for (country of countries; track country.code) {
+              <option [value]="country.code">{{ country.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Release year</span>
+          <input
+            class="form-control"
+            type="number"
+            min="1870"
+            max="2100"
+            name="releaseYear"
+            placeholder="Any year"
+            [(ngModel)]="filterForm.releaseYear"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Primary release year</span>
+          <input
+            class="form-control"
+            type="number"
+            min="1870"
+            max="2100"
+            name="primaryReleaseYear"
+            placeholder="Any year"
+            [(ngModel)]="filterForm.primaryReleaseYear"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Date range applies to</span>
+          <select
+            class="form-control"
+            name="releaseDateMode"
+            [(ngModel)]="filterForm.releaseDateMode"
+          >
+            <option value="primary">Primary release date</option>
+            <option value="all">Any release date</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Release date from</span>
+          <input
+            class="form-control"
+            type="date"
+            name="releaseDateFrom"
+            [(ngModel)]="filterForm.releaseDateFrom"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Release date to</span>
+          <input
+            class="form-control"
+            type="date"
+            name="releaseDateTo"
+            [(ngModel)]="filterForm.releaseDateTo"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Minimum rating (0–10)</span>
+          <input
+            class="form-control"
+            type="number"
+            min="0"
+            max="10"
+            step="0.1"
+            name="minimumRating"
+            [(ngModel)]="filterForm.minimumRating"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Maximum rating (0–10)</span>
+          <input
+            class="form-control"
+            type="number"
+            min="0"
+            max="10"
+            step="0.1"
+            name="maximumRating"
+            [(ngModel)]="filterForm.maximumRating"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Minimum vote count</span>
+          <input
+            class="form-control"
+            type="number"
+            min="0"
+            name="minimumVotes"
+            [(ngModel)]="filterForm.minimumVotes"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Maximum vote count</span>
+          <input
+            class="form-control"
+            type="number"
+            min="0"
+            name="maximumVotes"
+            [(ngModel)]="filterForm.maximumVotes"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Minimum runtime (minutes)</span>
+          <input
+            class="form-control"
+            type="number"
+            min="0"
+            name="minimumRuntime"
+            [(ngModel)]="filterForm.minimumRuntime"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Maximum runtime (minutes)</span>
+          <input
+            class="form-control"
+            type="number"
+            min="0"
+            name="maximumRuntime"
+            [(ngModel)]="filterForm.maximumRuntime"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Original language</span>
+          <select
+            class="form-control"
+            name="originalLanguage"
+            [(ngModel)]="filterForm.originalLanguage"
+          >
+            <option value="">Any language</option>
+            @for (language of languages; track language.code) {
+              <option [value]="language.code">{{ language.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Production country</span>
+          <select
+            class="form-control"
+            name="originCountry"
+            [(ngModel)]="filterForm.originCountry"
+          >
+            <option value="">Any country</option>
+            @for (country of countries; track country.code) {
+              <option [value]="country.code">{{ country.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Genres to include (OR)</span>
+          <select
+            class="form-control multi-select"
+            name="includedGenres"
+            multiple
+            [ngModel]="selectedGenreIds"
+            (ngModelChange)="onGenreSelection($event)"
+          >
+            @for (genre of genres; track genre.id) {
+              <option [value]="genre.id">{{ genre.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Genres to exclude</span>
+          <select
+            class="form-control multi-select"
+            name="excludedGenres"
+            multiple
+            [ngModel]="excludedGenreIds"
+            (ngModelChange)="onGenreSelection($event, true)"
+          >
+            @for (genre of genres; track genre.id) {
+              <option [value]="genre.id">{{ genre.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Release types</span>
+          <select
+            class="form-control multi-select"
+            name="releaseTypes"
+            multiple
+            [ngModel]="selectedReleaseTypes"
+            (ngModelChange)="onReleaseTypeSelection($event)"
+          >
+            @for (type of releaseTypes; track type.id) {
+              <option [value]="type.id">{{ type.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Person name</span>
+          <input
+            class="form-control"
+            type="search"
+            name="personQuery"
+            placeholder="Search cast or crew"
+            [ngModel]="personQuery"
+            (ngModelChange)="onPersonQuery($event)"
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Match person as</span>
+          <select class="form-control" name="personMode" [(ngModel)]="filterForm.personMode">
+            <option value="with_people">Cast or crew</option>
+            <option value="with_cast">Cast</option>
+            <option value="with_crew">Crew</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Select person</span>
+          <select
+            class="form-control"
+            name="personId"
+            [ngModel]="selectedPersonId"
+            (ngModelChange)="selectPerson($event)"
+          >
+            <option [ngValue]="null">No person selected</option>
+            @for (person of personSuggestions; track person.id) {
+              <option [value]="person.id">
+                {{ person.name }}{{ person.known_for_department ? ' · ' + person.known_for_department : '' }}
+              </option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Production company</span>
+          <input
+            class="form-control"
+            type="search"
+            name="companyQuery"
+            placeholder="Search production companies"
+            [ngModel]="companyQuery"
+            (ngModelChange)="onCompanyQuery($event)"
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Company filter</span>
+          <select class="form-control" name="companyMode" [(ngModel)]="filterForm.companyMode">
+            <option value="with_companies">Include company</option>
+            <option value="without_companies">Exclude company</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Select company</span>
+          <select
+            class="form-control"
+            name="companyId"
+            [ngModel]="selectedCompanyId"
+            (ngModelChange)="selectCompany($event)"
+          >
+            <option [ngValue]="null">No company selected</option>
+            @for (company of companySuggestions; track company.id) {
+              <option [value]="company.id">{{ company.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Keyword or theme</span>
+          <input
+            class="form-control"
+            type="search"
+            name="keywordQuery"
+            placeholder="Search movie keywords"
+            [ngModel]="keywordQuery"
+            (ngModelChange)="onKeywordQuery($event)"
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Keyword filter</span>
+          <select class="form-control" name="keywordMode" [(ngModel)]="filterForm.keywordMode">
+            <option value="with_keywords">Include keyword</option>
+            <option value="without_keywords">Exclude keyword</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Select keyword</span>
+          <select
+            class="form-control"
+            name="keywordId"
+            [ngModel]="selectedKeywordId"
+            (ngModelChange)="selectKeyword($event)"
+          >
+            <option [ngValue]="null">No keyword selected</option>
+            @for (keyword of keywordSuggestions; track keyword.id) {
+              <option [value]="keyword.id">{{ keyword.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Certification country</span>
+          <select
+            class="form-control"
+            name="certificationCountry"
+            [(ngModel)]="filterForm.certificationCountry"
+          >
+            <option value="">Choose a country</option>
+            @for (country of countries; track country.code) {
+              <option [value]="country.code">{{ country.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Certification</span>
+          <input
+            class="form-control"
+            type="text"
+            name="certification"
+            placeholder="Exact rating, e.g. PG-13"
+            [(ngModel)]="filterForm.certification"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Certification minimum</span>
+          <input
+            class="form-control"
+            type="text"
+            name="minimumCertification"
+            placeholder="e.g. PG"
+            [(ngModel)]="filterForm.minimumCertification"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Certification maximum</span>
+          <input
+            class="form-control"
+            type="text"
+            name="maximumCertification"
+            placeholder="e.g. R"
+            [(ngModel)]="filterForm.maximumCertification"
+          />
+        </label>
+
+        <label class="filter-field">
+          <span>Streaming region</span>
+          <select
+            class="form-control"
+            name="watchRegion"
+            [ngModel]="filterForm.watchRegion"
+            (ngModelChange)="onWatchRegionChange($event)"
+          >
+            @for (country of countries; track country.code) {
+              <option [value]="country.code">{{ country.name }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Streaming providers</span>
+          <select
+            class="form-control multi-select"
+            name="providers"
+            multiple
+            [ngModel]="selectedProviderIds"
+            (ngModelChange)="onProviderSelection($event)"
+            [disabled]="providerLoading || !providerOptions.length"
+          >
+            @for (provider of providerOptions; track provider.provider_id) {
+              <option [value]="provider.provider_id">{{ provider.provider_name }}</option>
+            }
+          </select>
+          @if (providerLoading) {
+            <small class="field-help">Loading providers...</small>
+          }
+        </label>
+
+        <label class="filter-field">
+          <span>Provider matching</span>
+          <select class="form-control" name="providerMode" [(ngModel)]="filterForm.providerMode">
+            <option value="with_watch_providers">Include providers</option>
+            <option value="without_watch_providers">Exclude providers</option>
+          </select>
+        </label>
+
+        <label class="filter-field">
+          <span>Availability type</span>
+          <select
+            class="form-control multi-select"
+            name="monetizationTypes"
+            multiple
+            [ngModel]="selectedMonetizationTypes"
+            (ngModelChange)="onMonetizationSelection($event)"
+          >
+            @for (type of monetizationTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </label>
+      </div>
+
+      <div class="filter-toggles">
+        <label class="filter-checkbox">
+          <input type="checkbox" name="includeAdult" [(ngModel)]="filterForm.includeAdult" />
+          <span>Include adult titles</span>
+        </label>
+        <label class="filter-checkbox">
+          <input type="checkbox" name="includeVideo" [(ngModel)]="filterForm.includeVideo" />
+          <span>Include video releases</span>
+        </label>
+      </div>
+
+      @if (lookupError) {
+        <p class="filter-error" role="status">{{ lookupError }}</p>
+      }
+      @if (filterError) {
+        <p class="filter-error" role="alert">{{ filterError }}</p>
+      }
+
+      <div class="filter-actions">
+        <button class="btn btn-primary" type="button" (click)="applyFilters()">
+          <i class="fas fa-filter" aria-hidden="true"></i>
+          Apply filters
+        </button>
+        <button class="btn btn-outline-secondary" type="button" (click)="resetFilters()">
+          Reset filters
+        </button>
+      </div>
+    </div>
+  </details>
+
+  @if (!isSearching && !activeDiscoverFilters) {
+    <section class="feed-section" aria-label="TMDb movie selections">
+      @for (feed of feeds; track feed.key) {
+        <section class="feed-group">
+          <h2>{{ feed.title }}</h2>
+          @if (feed.isLoading) {
+            <p class="feed-status" role="status">Loading this selection...</p>
+          } @else if (feed.error) {
+            <p class="feed-status feed-error" role="alert">{{ feed.error }}</p>
+          } @else if (feed.movies.length) {
+            <div class="feed-grid">
+              @for (movie of feed.movies; track movie.id) {
+                <app-movie-card
+                  [movieId]="movie.id"
+                  [movie]="movie"
+                />
+              }
+            </div>
+          } @else {
+            <p class="feed-status">No titles are available in this selection.</p>
+          }
+        </section>
+      }
+    </section>
+  }
+
+  <section class="catalog-section" aria-labelledby="results-heading">
+    <div class="results-heading">
+      <div>
+        <p class="home-eyebrow">
+          @if (isSearching) {
+            TMDB SEARCH
+          } @else if (activeDiscoverFilters) {
+            TMDB DISCOVERY
+          } @else {
+            EDITOR'S CATALOG
+          }
+        </p>
+        <h2 id="results-heading">
+          @if (isSearching) {
+            Search results
+          } @else if (activeDiscoverFilters) {
+            Discovery results
+          } @else {
+            Browse the catalog
+          }
+        </h2>
+      </div>
+      @if (activeDiscoverFilters && discoverTotalResults) {
+        <span class="result-count">{{ discoverTotalResults }} titles found</span>
+      }
+    </div>
+
+    @if (isLoading && !isSearching && !activeDiscoverFilters) {
+      <p class="home-status" role="status">Loading the movie catalog...</p>
+    } @else if (loadError && !isSearching && !activeDiscoverFilters) {
+      <p class="home-status home-error" role="alert">{{ loadError }}</p>
+    } @else if (discoverLoading && !discoverResults.length && !isSearching) {
+      <p class="home-status" role="status">Finding movies that match your filters...</p>
+    } @else if (searchError && isSearching) {
+      <p class="home-status home-error" role="alert">{{ searchError }}</p>
+    } @else if (discoverError && !isSearching) {
+      <p class="home-status home-error" role="alert">{{ discoverError }}</p>
+    } @else if (showNoResults) {
+      <p class="home-status" role="status">
+        @if (isSearching) {
+          No movies found.
+        } @else {
+          No movies match these filters.
+        }
+      </p>
+    } @else {
+      <div class="movie-grid" role="list" aria-label="Movie results">
+        @for (movie of visibleMovies; track movie.id) {
+          <app-movie-card
+            role="listitem"
+            [movieId]="movie.id"
+            [movie]="movie"
+          />
+        }
+      </div>
+    }
+
+    @if (canLoadMore) {
+      <div class="load-more">
+        <button class="btn btn-primary" type="button" (click)="loadMore()">
+          Load more movies
+        </button>
+      </div>
+    } @else if ((searchLoading || discoverLoading) && visibleMovies.length) {
+      <p class="feed-status" role="status">Loading more movies...</p>
+    }
+  </section>
+</main>

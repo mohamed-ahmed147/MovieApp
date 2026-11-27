@@ -1,0 +1,65 @@
+<nav class="navbar navbar-expand-lg custom-navbar">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/home">
+      <i class="fas fa-film" aria-hidden="true"></i>
+      <span>MovieApp</span>
+    </a>
+    <div class="collapse navbar-collapse" id="navbarNav">
+      <ul class="navbar-nav">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/home" routerLinkActive="active" ariaCurrentWhenActive="page">Home</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/action" routerLinkActive="active" ariaCurrentWhenActive="page">Action</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/comedy" routerLinkActive="active" ariaCurrentWhenActive="page">Comedy</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/horror" routerLinkActive="active" ariaCurrentWhenActive="page">Horror</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/drama" routerLinkActive="active" ariaCurrentWhenActive="page">Drama</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/scifi" routerLinkActive="active" ariaCurrentWhenActive="page">Science Fiction</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/adventure" routerLinkActive="active" ariaCurrentWhenActive="page">Adventure</a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/animation" routerLinkActive="active" ariaCurrentWhenActive="page">Animation</a>
+        </li>
+      </ul>
+    </div>
+    <div class="navbar-controls">
+      <button
+        class="theme-toggle"
+        type="button"
+        [attr.aria-pressed]="theme() === 'light'"
+        [attr.aria-label]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+        [attr.title]="theme() === 'dark' ? 'Switch to light theme' : 'Switch to dark theme'"
+        (click)="toggleTheme()"
+      >
+        <i
+          class="fas"
+          [class.fa-sun]="theme() === 'dark'"
+          [class.fa-moon]="theme() === 'light'"
+          aria-hidden="true"
+        ></i>
+        <span class="theme-toggle-label">{{ theme() === 'dark' ? 'Light theme' : 'Dark theme' }}</span>
+      </button>
+      <button
+        class="navbar-toggler"
+        type="button"
+        data-bs-toggle="collapse"
+        data-bs-target="#navbarNav"
+        aria-controls="navbarNav"
+        aria-expanded="false"
+        aria-label="Toggle navigation"
+      >
+        <span class="navbar-toggler-icon"></span>
+      </button>
+    </div>
+  </div>
+</nav>

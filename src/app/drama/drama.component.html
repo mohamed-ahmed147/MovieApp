@@ -1,0 +1,5 @@
+<div class="row">
+  @for (movie of movieList; track $index) {
+    <app-movie-card class="col-md-3" [movieId]="movie.id" [movie]="movie" />
+  }
+</div>

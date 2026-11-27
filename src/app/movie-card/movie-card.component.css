@@ -1,0 +1,67 @@
+.movie-card {
+  border: 1px solid var(--border-color);
+  border-radius: 1rem;
+  background: var(--surface);
+  color: var(--text-secondary);
+  box-shadow: var(--shadow-card);
+  overflow: hidden;
+  transition: transform 180ms ease, box-shadow 180ms ease,
+    background-color 180ms ease, border-color 180ms ease;
+}
+
+.movie-card:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-card);
+}
+
+.movie-card .card-title {
+  color: var(--text-primary);
+  font-weight: 700;
+  text-align: center;
+}
+
+.card-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--text-secondary);
+}
+
+.movie-info {
+  margin: 0.3rem 0;
+  color: var(--text-secondary);
+  font-size: 0.76rem;
+}
+
+.star {
+  color: var(--rating-color);
+}
+
+.btn-primary {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover {
+  border-color: var(--accent-hover);
+  background-color: var(--accent-hover);
+  color: var(--on-accent);
+}
+
+.poster {
+  height: 250px;
+}
+
+.poster img {
+  height: 100%;
+  object-fit: cover;
+}
+
+.card-title {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}

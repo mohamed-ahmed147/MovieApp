@@ -1,0 +1,68 @@
+<div class="inner">
+  <div class="card movie-card my-3">
+    <div class="poster">
+      @if (movie(); as movieData) {
+        @if (posterUrl(movieData.poster_path); as imageUrl) {
+          <img
+            [src]="imageUrl"
+            [alt]="(movieData.title || movieData.original_title || 'Movie') + ' poster'"
+          />
+        } @else {
+          <div class="poster-placeholder" role="img" aria-label="Poster unavailable">
+            <i class="fas fa-film" aria-hidden="true"></i>
+            <span>Poster unavailable</span>
+          </div>
+        }
+      } @else {
+        <ng-content select=[poster]></ng-content>
+      }
+    </div>
+    <div class="card-body">
+      @if (movie(); as movieData) {
+        <h5 class="card-title text-center">
+          {{ movieData.title || movieData.original_title || 'Untitled movie' }}
+        </h5>
+        <p class="card-text">
+          {{ movieData.overview || 'No overview is available for this title.' }}
+        </p>
+        <p class="movie-info">
+          <strong>Release year</strong>
+          <span>{{ movieData.release_date ? movieData.release_date.slice(0, 4) : 'Not listed' }}</span>
+        </p>
+        <p class="movie-info">
+          <strong>TMDb popularity</strong>
+          <span>{{ movieData.popularity.toFixed(1) }}</span>
+        </p>
+        <p class="movie-info">
+          <strong>TMDb rating</strong>
+          <span>
+            <i class="fas fa-star star" aria-hidden="true"></i>
+            {{ movieData.vote_average.toFixed(1) }}
+            <span class="vote-count">({{ movieData.vote_count }} votes)</span>
+          </span>
+        </p>
+      } @else {
+        <ng-content select="[cardTitle]"></ng-content>
+        <ng-content select="[cardText]"></ng-content>
+        <p class="movie-info">
+          <strong>Release date</strong>
+          <ng-content select="[movieRelease]"></ng-content>
+        </p>
+        <p class="movie-info">
+          <strong>TMDb popularity</strong>
+          <ng-content select="[popular]"></ng-content>
+        </p>
+        <p class="movie-info">
+          <strong>TMDb rating</strong>
+          <i class="fas fa-star star" aria-hidden="true"></i>
+          <ng-content select="[rate]"></ng-content>
+        </p>
+      }
+      <div class="details text-center">
+        <a [routerLink]="['/movie', movieId()]" class="btn btn-primary">
+          View details
+        </a>
+      </div>
+    </div>
+  </div>
+</div>
