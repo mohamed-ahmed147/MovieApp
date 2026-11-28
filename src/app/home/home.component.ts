@@ -249,6 +249,13 @@ export class HomeComponent implements OnInit {
     }
   }
 
+  scrollFeed(carousel: HTMLElement, direction: -1 | 1): void {
+    carousel.scrollBy({
+      left: carousel.clientWidth * direction,
+      behavior: 'smooth',
+    });
+  }
+
   get visibleMovies(): IResult[] {
     if (this.searchTerm.trim()) {
       return this.searchResults;

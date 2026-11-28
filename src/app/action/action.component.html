@@ -1,5 +1,7 @@
-<div class="row">
-  @for (movie of movieList; track $index) {
-    <app-movie-card class="col-md-3" [movieId]="movie.id" [movie]="movie" />
-  }
-</div>
+<main class="category-page container-fluid">
+  <div class="category-grid">
+    @for (movie of movieList; track $index) {
+      <app-movie-card [movieId]="movie.id" [movie]="movie" />
+    }
+  </div>
+</main>

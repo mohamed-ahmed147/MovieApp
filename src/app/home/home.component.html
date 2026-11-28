@@ -1,4 +1,4 @@
-<main class="home-page container-xl">
+<main class="home-page container-fluid">
   <header class="home-header">
     <div class="home-hero-backdrop" aria-hidden="true">
       @if (previousBackdropUrl; as previousUrl) {
@@ -554,20 +554,40 @@
   @if (!isSearching && !activeDiscoverFilters) {
     <section class="feed-section" aria-label="TMDb movie selections">
       @for (feed of feeds; track feed.key) {
-        <section class="feed-group">
+        <section class="feed-group carousel-section">
           <h2>{{ feed.title }}</h2>
           @if (feed.isLoading) {
             <p class="feed-status" role="status">Loading this selection...</p>
           } @else if (feed.error) {
             <p class="feed-status feed-error" role="alert">{{ feed.error }}</p>
           } @else if (feed.movies.length) {
-            <div class="feed-grid">
-              @for (movie of feed.movies; track movie.id) {
-                <app-movie-card
-                  [movieId]="movie.id"
-                  [movie]="movie"
-                />
-              }
+            <div class="feed-carousel carousel-enabled">
+              <button
+                class="carousel-arrow"
+                type="button"
+                [attr.aria-label]="'Scroll ' + feed.title + ' backward'"
+                (click)="scrollFeed(feedCarousel, -1)"
+              >
+                <i class="fas fa-chevron-left" aria-hidden="true"></i>
+              </button>
+              <div class="feed-grid carousel-viewport" #feedCarousel>
+                <div class="feed-track carousel-track">
+                  @for (movie of feed.movies; track movie.id) {
+                    <app-movie-card
+                      [movieId]="movie.id"
+                      [movie]="movie"
+                    />
+                  }
+                </div>
+              </div>
+              <button
+                class="carousel-arrow"
+                type="button"
+                [attr.aria-label]="'Scroll ' + feed.title + ' forward'"
+                (click)="scrollFeed(feedCarousel, 1)"
+              >
+                <i class="fas fa-chevron-right" aria-hidden="true"></i>
+              </button>
             </div>
           } @else {
             <p class="feed-status">No titles are available in this selection.</p>

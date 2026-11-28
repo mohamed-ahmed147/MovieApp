@@ -4,7 +4,7 @@
   box-shadow: var(--shadow-nav);
 }
 
-.custom-navbar > .container {
+.custom-navbar > .container-fluid {
   display: flex;
   flex-wrap: wrap;
   align-items: center;

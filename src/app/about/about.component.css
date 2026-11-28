@@ -4,8 +4,6 @@
 }
 
 .about-content {
-  max-width: 52rem;
-  margin: 0 auto;
   padding: clamp(1.5rem, 5vw, 3rem);
   border: 1px solid var(--border-color);
   border-radius: 1rem;

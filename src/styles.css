@@ -69,8 +69,10 @@ app-root {
   flex-direction: column;
 }
 
-app-root > .container {
+app-root > .app-content {
   flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
 }
 
 h1,
@@ -253,10 +255,20 @@ app-movie-card .details .btn {
   width: 100%;
 }
 
-@media (min-width: 576px) and (max-width: 767.98px) {
-  .row > app-movie-card.col-md-3 {
-    width: 50%;
-  }
+.category-page {
+  width: 100%;
+  min-width: 0;
+  padding-block: 1rem;
+}
+
+.category-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 1.1rem;
+}
+
+.category-grid app-movie-card {
+  min-width: 0;
 }
 
 @media (prefers-reduced-motion: reduce) {
