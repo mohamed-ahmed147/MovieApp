@@ -13,50 +13,17 @@
   overflow: hidden;
   border: 1px solid var(--border-color);
   border-radius: 1.2rem;
-  background: var(--surface-raised);
   isolation: isolate;
   text-align: center;
 }
 
-.home-hero-backdrop,
-.home-hero-overlay {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-.home-hero-backdrop {
-  z-index: 0;
-  overflow: hidden;
-}
-
-.hero-backdrop-image {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  opacity: 0;
-  pointer-events: none;
-  transition: opacity 1200ms ease-in-out;
-}
-
-.hero-backdrop-image.visible {
-  opacity: 1;
-}
-
 .hero-backdrop-preload {
+  position: absolute;
   inset: 0 auto auto 0;
   width: 1px;
   height: 1px;
+  pointer-events: none;
   opacity: 0;
-}
-
-.home-hero-overlay {
-  z-index: 1;
-  background:
-    linear-gradient(90deg, rgb(7 10 17 / 82%), rgb(7 10 17 / 48%) 54%, rgb(7 10 17 / 72%)),
-    linear-gradient(0deg, rgb(7 10 17 / 58%), rgb(7 10 17 / 18%));
 }
 
 .home-hero-content {

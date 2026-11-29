@@ -30,6 +30,7 @@ import {
 } from '../interfaces/movie';
 import { MovieCardComponent } from '../movie-card/movie-card.component';
 import { STmdbService } from '../s-tmdb.service';
+import { AppBackgroundService } from '../app-background.service';
 
 type FeedKey = 'trending' | 'popular' | 'nowPlaying' | 'upcoming' | 'topRated';
 type PersonFilterMode = 'with_people' | 'with_cast' | 'with_crew';
@@ -226,9 +227,15 @@ export class HomeComponent implements OnInit {
     { key: 'upcoming', title: 'Coming soon', movies: [], isLoading: true, error: '' },
     { key: 'topRated', title: 'Top rated', movies: [], isLoading: true, error: '' },
   ];
-  constructor(private readonly tmdbService: STmdbService) {}
+  constructor(
+    private readonly tmdbService: STmdbService,
+    private readonly appBackground: AppBackgroundService
+  ) {}
 
   ngOnInit(): void {
+    this.appBackground.imageErrors$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((url) => this.onBackdropImageError(url));
     this.loadCatalog();
     this.loadGenres();
     this.loadHomeFeeds();
@@ -502,6 +509,7 @@ export class HomeComponent implements OnInit {
     if (this.preloadedBackdropUrl === url) {
       this.preloadedBackdropUrl = null;
     }
+    this.syncAppBackground();
   }
 
   private loadCatalog(): void {
@@ -620,6 +628,7 @@ export class HomeComponent implements OnInit {
     this.preloadedBackdropUrl = null;
     this.isBackdropTransitioning = false;
     this.backdropRotationPending = false;
+    this.syncAppBackground();
   }
 
   private backdropImageUrl(path: string | null): string | null {
@@ -650,19 +659,30 @@ export class HomeComponent implements OnInit {
       (this.currentBackdropIndex + 1) % this.heroBackdropCandidates.length;
     this.preloadedBackdropUrl = null;
     this.isBackdropTransitioning = false;
+    this.syncAppBackground();
 
     timer(20)
       .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe(() => {
         this.isBackdropTransitioning = true;
+        this.syncAppBackground();
         timer(1200)
           .pipe(takeUntilDestroyed(this.destroyRef))
           .subscribe(() => {
             this.previousBackdropUrl = null;
             this.isBackdropTransitioning = false;
             this.isBackdropRotating = false;
+            this.syncAppBackground();
           });
       });
+  }
+
+  private syncAppBackground(): void {
+    this.appBackground.setImages(
+      this.previousBackdropUrl,
+      this.currentBackdropUrl,
+      this.isBackdropTransitioning
+    );
   }
 
   private feedResult(

@@ -1,43 +1,17 @@
 <main class="home-page container-fluid">
   <header class="home-header">
-    <div class="home-hero-backdrop" aria-hidden="true">
-      @if (previousBackdropUrl; as previousUrl) {
-        <img
-          class="hero-backdrop-image"
-          [src]="previousUrl"
-          [class.visible]="!isBackdropTransitioning"
-          alt=""
-          aria-hidden="true"
-          decoding="async"
-          (error)="onBackdropImageError(previousUrl)"
-        />
-      }
-      @if (currentBackdropUrl; as backdropUrl) {
-        <img
-          class="hero-backdrop-image"
-          [src]="backdropUrl"
-          [class.visible]="!previousBackdropUrl || isBackdropTransitioning"
-          alt=""
-          aria-hidden="true"
-          fetchpriority="high"
-          decoding="async"
-          (error)="onBackdropImageError(backdropUrl)"
-        />
-      }
-      @if (nextBackdropUrl; as nextUrl) {
-        <img
-          class="hero-backdrop-image hero-backdrop-preload"
-          [src]="nextUrl"
-          alt=""
-          aria-hidden="true"
-          loading="eager"
-          decoding="async"
-          (load)="onBackdropPreloaded(nextUrl)"
-          (error)="onBackdropImageError(nextUrl)"
-        />
-      }
-      <div class="home-hero-overlay"></div>
-    </div>
+    @if (nextBackdropUrl; as nextUrl) {
+      <img
+        class="hero-backdrop-preload"
+        [src]="nextUrl"
+        alt=""
+        aria-hidden="true"
+        loading="eager"
+        decoding="async"
+        (load)="onBackdropPreloaded(nextUrl)"
+        (error)="onBackdropImageError(nextUrl)"
+      />
+    }
     <div class="home-hero-content">
       <p class="home-eyebrow">YOUR NEXT GREAT FILM</p>
       <h1>Discover movies</h1>

@@ -1,3 +1,37 @@
+<div class="app-background" aria-hidden="true">
+  @if (background.previousUrl(); as previousUrl) {
+    <div
+      class="app-background-image"
+      [style.background-image]="'url(' + previousUrl + ')'"
+      [class.visible]="!background.isTransitioning()"
+    ></div>
+    <img
+      class="app-background-image-probe"
+      [src]="previousUrl"
+      alt=""
+      aria-hidden="true"
+      decoding="async"
+      (error)="background.reportImageError(previousUrl)"
+    />
+  }
+  @if (background.currentUrl(); as currentUrl) {
+    <div
+      class="app-background-image"
+      [style.background-image]="'url(' + currentUrl + ')'"
+      [class.visible]="!background.previousUrl() || background.isTransitioning()"
+    ></div>
+    <img
+      class="app-background-image-probe"
+      [src]="currentUrl"
+      alt=""
+      aria-hidden="true"
+      fetchpriority="high"
+      decoding="async"
+      (error)="background.reportImageError(currentUrl)"
+    />
+  }
+  <div class="app-background-overlay"></div>
+</div>
 <app-navbar></app-navbar>
 <div class="app-content">
   <router-outlet></router-outlet>

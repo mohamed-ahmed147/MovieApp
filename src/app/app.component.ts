@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterOutlet } from '@angular/router';
 import { NavbarComponent } from './navbar/navbar.component';
 import { FooterComponent } from './footer/footer.component';
+import { AppBackgroundService } from './app-background.service';
 
 @Component({
   selector: 'app-root',
@@ -10,5 +11,6 @@ import { FooterComponent } from './footer/footer.component';
   styleUrl: './app.component.css',
 })
 export class AppComponent {
+  readonly background = inject(AppBackgroundService);
   title = 'movieApp';
 }
